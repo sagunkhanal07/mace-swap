@@ -62,12 +62,9 @@ public class SettingsScreen extends Screen {
                     v -> blocks(v) == 0 ? "Fall needed: none" : "Fall needed: " + blocks(v) + " blocks",
                     v -> config.fallBlocks = blocks(v));
         } else {
-            toggle("Spear to mace", () -> config.spearToMace, v -> config.spearToMace = v);
-            toggle("Mace back to spear", () -> config.maceToSpear, v -> config.maceToSpear = v);
-            slider(config.spearDelay / 500.0, v -> "Spear return: " + delay(v) + " ms",
-                    v -> config.spearDelay = delay(v));
-            slider(config.spearFallBlocks / 5.0, v -> "Fall more than: " + blocks(v) + " blocks",
-                    v -> config.spearFallBlocks = blocks(v));
+            toggle("Lunge swap (wind charge)", () -> config.lungeSwap, v -> config.lungeSwap = v);
+            slider(config.lungeReturnDelay / 500.0, v -> "Back to wind charge: " + delay(v) + " ms",
+                    v -> config.lungeReturnDelay = delay(v));
         }
 
         int bottom = height - 28;

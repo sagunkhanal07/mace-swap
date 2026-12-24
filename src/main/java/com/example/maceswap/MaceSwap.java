@@ -28,7 +28,10 @@ public class MaceSwap implements ClientModInitializer {
     // Shield slam: the target of the second hit, or null
     private static LivingEntity slamTarget = null;
     private static boolean slamming = false;
-    private static int slamWait = 0;
+    // Lunge swap: the wind charge slot to return to, or -1 if no swap is waiting
+    private static int lungeReturnSlot = -1;
+    private static int lungeSpearSlot = -1;
+    private static int lungeTicks = 0;
 
     @Override
     public void onInitializeClient() {
@@ -41,10 +44,10 @@ public class MaceSwap implements ClientModInitializer {
         KeyMapping menu = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.maceswap.menu", InputConstants.Type.KEYBOARD, InputConstants.KEY_J, category));
 
-        // A spear jab does not go through the normal attack, so watch for the click itself
+        // Runs before the game handles the click, so the attack already uses the spear
         ClientPreAttackCallback.EVENT.register((client, player, clickCount) -> {
-            if (clickCount > 0) queueSpearFollowUp(client);
-            return false; // let the jab (and Lunge) happen as normal
+            if (clickCount > 0) lungeSwap(client);
+            return false; // let the attack carry on as normal
         });
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
@@ -72,12 +75,21 @@ public class MaceSwap implements ClientModInitializer {
         if (client.player == null) {
             previousSlot = -1;
             slamTarget = null;
+            lungeReturnSlot = -1;
             return;
         }
         if (previousSlot != -1 && --ticksLeft <= 0) {
             swapBack(client);
         }
-        if (slamTarget != null && slamWait-- <= 0) {
+        if (lungeReturnSlot != -1 && --lungeTicks <= 0) {
+            Inventory inventory = client.player.getInventory();
+            // If you changed slot yourself in the meantime, leave it alone
+            if (inventory.getSelectedSlot() == lungeSpearSlot) {
+                inventory.setSelectedSlot(lungeReturnSlot);
+            }
+            lungeReturnSlot = -1;
+        }
+        if (slamTarget != null) {
             LivingEntity target = slamTarget;
             slamTarget = null;
             if (target.isAlive() && client.gameMode != null) {
@@ -88,20 +100,22 @@ public class MaceSwap implements ClientModInitializer {
         }
     }
 
-    // Spear: jab first so Lunge works, then hit the same mob with the mace
-    private static void queueSpearFollowUp(Minecraft client) {
-        if (!config.enabled || !config.spearToMace || previousSlot != -1 || slamTarget != null
-                || client.player == null) return;
+    // Like pressing the spear's hotbar key in the same tick as left click
+    private static void lungeSwap(Minecraft client) {
+        if (!config.enabled || !config.lungeSwap || lungeReturnSlot != -1 || client.player == null) return;
 
         Inventory inventory = client.player.getInventory();
-        if (!inventory.getItem(inventory.getSelectedSlot()).is(ItemTags.SPEARS)) return;
-        if (client.player.fallDistance <= config.spearFallBlocks) return;
-        if (client.player.getAttackStrengthScale(0.0F) < 1.0F || findMace(inventory) == -1) return;
+        int current = inventory.getSelectedSlot();
+        if (!inventory.getItem(current).is(Items.WIND_CHARGE)) return;
 
-        if (client.hitResult instanceof EntityHitResult hit
-                && hit.getEntity() instanceof LivingEntity target) {
-            slamTarget = target;
-            slamWait = 2; // give Lunge a moment to carry you closer
+        for (int slot = 0; slot < 9; slot++) {
+            if (inventory.getItem(slot).is(ItemTags.SPEARS)) {
+                inventory.setSelectedSlot(slot);
+                lungeReturnSlot = current;
+                lungeSpearSlot = slot;
+                lungeTicks = Math.max(1, config.lungeReturnDelay / 50);
+                return;
+            }
         }
     }
 
@@ -133,9 +147,6 @@ public class MaceSwap implements ClientModInitializer {
         } else if (held.is(ItemTags.CHEST_ARMOR) && config.chestplateToMace) {
             switchBack = config.maceToChestplate;
             delay = config.chestplateDelay;
-        } else if (slamming && held.is(ItemTags.SPEARS) && config.spearToMace) {
-            switchBack = config.maceToSpear;
-            delay = config.spearDelay;
         } else {
             return;
         }
@@ -148,7 +159,6 @@ public class MaceSwap implements ClientModInitializer {
                 && client.hitResult instanceof EntityHitResult hit
                 && hit.getEntity() instanceof LivingEntity target && target.isBlocking()) {
             slamTarget = target;
-            slamWait = 0;
             return;
         }
 

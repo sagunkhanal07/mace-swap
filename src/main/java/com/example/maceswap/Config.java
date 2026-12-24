@@ -25,10 +25,9 @@ public class Config {
     public boolean chestplateToMace = true;
     public boolean maceToChestplate = true;
 
-    public boolean spearToMace = true;
-    public boolean maceToSpear = true;
-    public int spearDelay = 50;
-    public double spearFallBlocks = 2.5;
+    // Left click with a wind charge: swap to the spear in the same tick (Lunge)
+    public boolean lungeSwap = true;
+    public int lungeReturnDelay = 50;
 
     // Milliseconds before swapping back, in steps of 50 (one game tick)
     public int swordDelay = 50;

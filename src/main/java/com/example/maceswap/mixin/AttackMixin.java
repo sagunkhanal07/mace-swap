@@ -14,4 +14,9 @@ public class AttackMixin {
     private void maceswap$beforeAttack(CallbackInfo ci) {
         MaceSwap.beforeAttack();
     }
+
+    @Inject(method = "attack", at = @At("TAIL"))
+    private void maceswap$afterAttack(CallbackInfo ci) {
+        MaceSwap.afterAttack();
+    }
 }

@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "maceswap",
+  "version": "1.0.0",
+  "name": "Mace Swap",
+  "description": "Swaps to your mace when you attack with a sword or axe.",
+  "environment": "client",
+  "entrypoints": { "client": ["com.example.maceswap.MaceSwap"] },
+  "mixins": ["maceswap.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.4.1",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

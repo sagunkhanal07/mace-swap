@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "com.example.maceswap.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": ["AttackMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

@@ -11,7 +11,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
@@ -52,7 +51,7 @@ public class MaceSwap implements ClientModInitializer {
                 }
                 if (config.toggleSound) {
                     client.getSoundManager().play(SimpleSoundInstance.forUI(
-                            SoundEvents.UI_BUTTON_CLICK, config.enabled ? 1.4F : 0.8F));
+                            SoundEvents.UI_BUTTON_CLICK, config.enabled ? 1.4F : 0.8F, 0.25F));
                 }
             }
             while (menu.consumeClick()) {
@@ -76,7 +75,6 @@ public class MaceSwap implements ClientModInitializer {
             if (target.isAlive() && client.gameMode != null) {
                 slamming = true;
                 client.gameMode.attack(client.player, target);
-                client.player.swing(InteractionHand.MAIN_HAND);
                 slamming = false;
             }
         }

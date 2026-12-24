@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.event.client.player.ClientPreAttackCallback;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -27,6 +28,7 @@ public class MaceSwap implements ClientModInitializer {
     // Shield slam: the target of the second hit, or null
     private static LivingEntity slamTarget = null;
     private static boolean slamming = false;
+    private static int slamWait = 0;
 
     @Override
     public void onInitializeClient() {
@@ -38,6 +40,12 @@ public class MaceSwap implements ClientModInitializer {
                 "key.maceswap.toggle", InputConstants.Type.KEYBOARD, InputConstants.KEY_P, category));
         KeyMapping menu = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.maceswap.menu", InputConstants.Type.KEYBOARD, InputConstants.KEY_J, category));
+
+        // A spear jab does not go through the normal attack, so watch for the click itself
+        ClientPreAttackCallback.EVENT.register((client, player, clickCount) -> {
+            if (clickCount > 0) queueSpearFollowUp(client);
+            return false; // let the jab (and Lunge) happen as normal
+        });
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             tick(client);
@@ -69,7 +77,7 @@ public class MaceSwap implements ClientModInitializer {
         if (previousSlot != -1 && --ticksLeft <= 0) {
             swapBack(client);
         }
-        if (slamTarget != null) {
+        if (slamTarget != null && slamWait-- <= 0) {
             LivingEntity target = slamTarget;
             slamTarget = null;
             if (target.isAlive() && client.gameMode != null) {
@@ -77,6 +85,23 @@ public class MaceSwap implements ClientModInitializer {
                 client.gameMode.attack(client.player, target);
                 slamming = false;
             }
+        }
+    }
+
+    // Spear: jab first so Lunge works, then hit the same mob with the mace
+    private static void queueSpearFollowUp(Minecraft client) {
+        if (!config.enabled || !config.spearToMace || previousSlot != -1 || slamTarget != null
+                || client.player == null) return;
+
+        Inventory inventory = client.player.getInventory();
+        if (!inventory.getItem(inventory.getSelectedSlot()).is(ItemTags.SPEARS)) return;
+        if (client.player.fallDistance <= config.spearFallBlocks) return;
+        if (client.player.getAttackStrengthScale(0.0F) < 1.0F || findMace(inventory) == -1) return;
+
+        if (client.hitResult instanceof EntityHitResult hit
+                && hit.getEntity() instanceof LivingEntity target) {
+            slamTarget = target;
+            slamWait = 2; // give Lunge a moment to carry you closer
         }
     }
 
@@ -108,6 +133,9 @@ public class MaceSwap implements ClientModInitializer {
         } else if (held.is(ItemTags.CHEST_ARMOR) && config.chestplateToMace) {
             switchBack = config.maceToChestplate;
             delay = config.chestplateDelay;
+        } else if (slamming && held.is(ItemTags.SPEARS) && config.spearToMace) {
+            switchBack = config.maceToSpear;
+            delay = config.spearDelay;
         } else {
             return;
         }
@@ -120,6 +148,7 @@ public class MaceSwap implements ClientModInitializer {
                 && client.hitResult instanceof EntityHitResult hit
                 && hit.getEntity() instanceof LivingEntity target && target.isBlocking()) {
             slamTarget = target;
+            slamWait = 0;
             return;
         }
 

@@ -12,7 +12,7 @@ import java.util.function.DoubleFunction;
 
 /** Settings menu: tabs down the left, options on the right. */
 public class SettingsScreen extends Screen {
-    private static final String[] TABS = {"General", "Swaps", "Timing"};
+    private static final String[] TABS = {"General", "Swaps", "Timing", "Spear"};
 
     private final Screen parent;
     private int tab = 0;
@@ -51,7 +51,7 @@ public class SettingsScreen extends Screen {
             toggle("Mace back to axe", () -> config.maceToAxe, v -> config.maceToAxe = v);
             toggle("Chestplate to mace", () -> config.chestplateToMace, v -> config.chestplateToMace = v);
             toggle("Mace back to chestplate", () -> config.maceToChestplate, v -> config.maceToChestplate = v);
-        } else {
+        } else if (tab == 2) {
             slider(config.swordDelay / 500.0, v -> "Sword return: " + delay(v) + " ms",
                     v -> config.swordDelay = delay(v));
             slider(config.axeDelay / 500.0, v -> "Axe return: " + delay(v) + " ms",
@@ -61,6 +61,13 @@ public class SettingsScreen extends Screen {
             slider(config.fallBlocks / 5.0,
                     v -> blocks(v) == 0 ? "Fall needed: none" : "Fall needed: " + blocks(v) + " blocks",
                     v -> config.fallBlocks = blocks(v));
+        } else {
+            toggle("Spear to mace", () -> config.spearToMace, v -> config.spearToMace = v);
+            toggle("Mace back to spear", () -> config.maceToSpear, v -> config.maceToSpear = v);
+            slider(config.spearDelay / 500.0, v -> "Spear return: " + delay(v) + " ms",
+                    v -> config.spearDelay = delay(v));
+            slider(config.spearFallBlocks / 5.0, v -> "Fall more than: " + blocks(v) + " blocks",
+                    v -> config.spearFallBlocks = blocks(v));
         }
 
         int bottom = height - 28;

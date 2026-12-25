@@ -61,6 +61,9 @@ public class SettingsScreen extends Screen {
             slider(config.fallBlocks / 5.0,
                     v -> blocks(v) == 0 ? "Fall needed: none" : "Fall needed: " + blocks(v) + " blocks",
                     v -> config.fallBlocks = blocks(v));
+            toggle("Smart mace choice", () -> config.smartMace, v -> config.smartMace = v);
+            slider(config.smashFallBlocks / 5.0, v -> "Other mace from: " + blocks(v) + " blocks",
+                    v -> config.smashFallBlocks = blocks(v));
         } else {
             toggle("Lunge swap (wind charge)", () -> config.lungeSwap, v -> config.lungeSwap = v);
             slider(config.lungeReturnDelay / 500.0, v -> "Back to wind charge: " + delay(v) + " ms",

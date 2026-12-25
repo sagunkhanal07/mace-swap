@@ -29,6 +29,10 @@ public class Config {
     public boolean lungeSwap = true;
     public int lungeReturnDelay = 50;
 
+    // Pick the Breach mace for short falls and another mace for long ones
+    public boolean smartMace = true;
+    public double smashFallBlocks = 1.5;
+
     // Milliseconds before swapping back, in steps of 50 (one game tick)
     public int swordDelay = 50;
     public int axeDelay = 50;

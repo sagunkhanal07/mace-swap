@@ -16,6 +16,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.phys.EntityHitResult;
 
 public class MaceSwap implements ClientModInitializer {
@@ -151,7 +152,7 @@ public class MaceSwap implements ClientModInitializer {
             return;
         }
 
-        int found = findMace(inventory);
+        int found = findMace(inventory, client.player.fallDistance);
         if (found == -1) return;
 
         // Shield slam: let the axe hit the shield first, then hit again with the mace
@@ -181,11 +182,23 @@ public class MaceSwap implements ClientModInitializer {
         }
     }
 
-    // Hotbar is slots 0 to 8; the leftmost mace wins
-    private static int findMace(Inventory inventory) {
+    // Hotbar is slots 0 to 8; the leftmost matching mace wins.
+    // With smart choice on: Breach below the fall height, a non-Breach mace at or above it.
+    // If you don't carry the wanted kind, any mace is used.
+    private static int findMace(Inventory inventory, double fallDistance) {
+        boolean wantBreach = fallDistance < config.smashFallBlocks;
+        int anyMace = -1;
         for (int slot = 0; slot < 9; slot++) {
-            if (inventory.getItem(slot).is(Items.MACE)) return slot;
+            ItemStack stack = inventory.getItem(slot);
+            if (!stack.is(Items.MACE)) continue;
+            if (!config.smartMace || hasBreach(stack) == wantBreach) return slot;
+            if (anyMace == -1) anyMace = slot;
         }
-        return -1;
+        return anyMace;
+    }
+
+    private static boolean hasBreach(ItemStack stack) {
+        return stack.getEnchantments().keySet().stream()
+                .anyMatch(enchantment -> enchantment.is(Enchantments.BREACH));
     }
 }

@@ -47,7 +47,14 @@ public class MaceSwap implements ClientModInitializer {
 
         // Runs before the game handles the click, so the attack already uses the spear
         ClientPreAttackCallback.EVENT.register((client, player, clickCount) -> {
-            if (clickCount > 0) lungeSwap(client);
+            if (clickCount > 0) {
+                lungeSwap(client);
+                // Swap before the game handles the click, like pressing a hotbar key
+                if (client.hitResult instanceof EntityHitResult hit
+                        && hit.getEntity() instanceof LivingEntity) {
+                    beforeAttack();
+                }
+            }
             return false; // let the attack carry on as normal
         });
 
@@ -172,6 +179,11 @@ public class MaceSwap implements ClientModInitializer {
             ticksLeft = config.visibleSwap ? Math.max(1, delay / 50) : 1;
         }
         inventory.setSelectedSlot(found);
+        if (config.swapMessage) {
+            String kind = hasBreach(inventory.getItem(found)) ? "Breach mace" : "other mace";
+            client.player.sendOverlayMessage(Component.literal(String.format(
+                    "Swapped to %s (fallen %.1f blocks)", kind, (double) client.player.fallDistance)));
+        }
     }
 
     /** Runs after the attack has been handled. */

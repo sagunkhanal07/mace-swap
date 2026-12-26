@@ -30,6 +30,7 @@ public class Config {
     public int lungeReturnDelay = 50;
 
     // Pick the Breach mace for short falls and another mace for long ones
+    public boolean swapMessage = true;
     public boolean smartMace = true;
     public double smashFallBlocks = 1.5;
 

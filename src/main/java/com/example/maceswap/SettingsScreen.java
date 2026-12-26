@@ -44,6 +44,7 @@ public class SettingsScreen extends Screen {
             toggle("Toggle sound", () -> config.toggleSound, v -> config.toggleSound = v);
             toggle("Shield slam (axe)", () -> config.shieldSlam, v -> config.shieldSlam = v);
             toggle("Visible swap", () -> config.visibleSwap, v -> config.visibleSwap = v);
+            toggle("Swap message", () -> config.swapMessage, v -> config.swapMessage = v);
         } else if (tab == 1) {
             toggle("Sword to mace", () -> config.swordToMace, v -> config.swordToMace = v);
             toggle("Mace back to sword", () -> config.maceToSword, v -> config.maceToSword = v);
